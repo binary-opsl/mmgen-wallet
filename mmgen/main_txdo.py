@@ -26,6 +26,7 @@ from mmgen.txsign import *
 opts_data = {
 	'desc': 'Create, sign and send an {g.proj_name} transaction'.format(g=g),
 	'usage':   '[opts]  <addr,amt> ... [change addr] [addr file] ... [seed source] ...',
+	'sets': ( ('yes', True, 'quiet', True), ),
 	'options': """
 -h, --help             Print this help message
 --, --longhelp         Print help message for long options (common options)
@@ -37,7 +38,10 @@ opts_data = {
 -C, --tx-confs=      c Desired number of confirmations (default: {g.tx_confs})
 -d, --outdir=        d Specify an alternate directory 'd' for output
 -e, --echo-passphrase  Print passphrase to screen when typing it
--f, --tx-fee=f         Transaction fee (default: {g.tx_fee} BTC (but see below))
+-f, --tx-fee=        f Transaction fee, as a decimal BTC amount or in
+                       satoshis per byte (an integer followed by 's').
+                       If omitted, bitcoind's 'estimatefee' will be used
+                       to calculate the fee.
 -H, --hidden-incog-input-params=f,o  Read hidden incognito data from file
                       'f' at offset 'o' (comma-separated)
 -i, --in-fmt=        f Input is from wallet format 'f' (see FMT CODES below)
@@ -59,13 +63,15 @@ opts_data = {
 -p, --hash-preset=   p Use the scrypt hash parameters defined by preset 'p'
                        for password hashing (default: '{g.hash_preset}')
 -P, --passwd-file=   f Get {pnm} wallet passphrase from file 'f'
+-r, --rbf              Make transaction BIP 125 (replace-by-fee) replaceable
 -q, --quiet            Suppress warnings; overwrite files without prompting
 -v, --verbose          Produce more verbose output
+-y, --yes             Answer 'yes' to prompts, suppress non-essential output
 -z, --show-hash-presets Show information on available hash presets
 """.format(g=g,pnm=pnm,pnl=pnm.lower(),
 		kgs=' '.join(['{}:{}'.format(n,k) for n,k in enumerate(g.key_generators,1)]),
 		kg=g.key_generator),
-	'notes': '\n' + txcreate_notes + txsign_notes
+	'notes': '\n' + txcreate_notes + fee_notes + txsign_notes
 }
 
 cmd_args = opts.init(opts_data)
@@ -81,5 +87,5 @@ tx = txcreate(opt,cmd_args,caller='txdo')
 txsign(opt,c,tx,seed_files,kl,kal)
 tx.write_to_file(ask_write=False)
 
-if tx.send(opt,c):
-	tx.write_to_file(ask_write=False)
+if tx.send(c):
+	tx.write_to_file(ask_overwrite=False,ask_write=False)
