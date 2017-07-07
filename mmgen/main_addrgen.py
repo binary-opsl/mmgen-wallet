@@ -28,23 +28,24 @@ from mmgen.seed import SeedSource
 
 if sys.argv[0].split('-')[-1] == 'keygen':
 	gen_what = 'keys'
+	gen_desc = 'secret keys'
 	opt_filter = None
-	note1 = """
-By default, both addresses and secret keys are generated.
-""".strip()
+	note2 = 'By default, both addresses and secret keys are generated.\n\n'
 else:
 	gen_what = 'addresses'
+	gen_desc = 'addresses'
 	opt_filter = 'hbcdeiHOKlpzPqrSv-'
-	note1 = """
-If available, the external 'keyconv' program will be used for address
-generation.
+	note2 = ''
+note1 = """
+If available, the secp256k1 library will be used for address generation.
 """.strip()
+
 
 opts_data = {
 	'sets': [('print_checksum',True,'quiet',True)],
-	'desc': """Generate a range or list of {what} from an {pnm} wallet,
-                  mnemonic, seed or password""".format(what=gen_what,pnm=g.proj_name),
-	'usage':'[opts] [infile] <range or list of address indexes>',
+	'desc': """Generate a range or list of {desc} from an {pnm} wallet,
+                  mnemonic, seed or brainwallet""".format(desc=gen_desc,pnm=g.proj_name),
+	'usage':'[opts] [seed source] <index list or range(s)>',
 	'options': """
 -h, --help            Print this help message
 --, --longhelp        Print help message for long options (common options)
@@ -80,9 +81,16 @@ opts_data = {
 ),
 	'notes': """
 
-Address indexes are given in a comma-separated list and/or hyphen-separated ranges.
 
-{n}
+                           NOTES FOR THIS COMMAND
+
+Address indexes are given as a comma-separated list and/or hyphen-separated
+range(s).
+
+{n2}{n1}
+
+
+                      NOTES FOR ALL GENERATOR COMMANDS
 
 {o.pw_note}
 
@@ -91,7 +99,7 @@ Address indexes are given in a comma-separated list and/or hyphen-separated rang
 FMT CODES:
   {f}
 """.format(
-		n=note1,
+		n1=note1,n2=note2,
 		f='\n  '.join(SeedSource.format_fmt_codes().splitlines()),
 		o=opts
 	)
